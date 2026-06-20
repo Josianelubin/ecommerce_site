@@ -1,0 +1,1506 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Mon Profil - Boutique en ligne{% endblock %}
+
+{% block content %}
+<style>
+    .profile-page {
+        padding: 2rem 0;
+        min-height: calc(100vh - 200px);
+    }
+    
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .profile-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+        position: relative;
+    }
+    
+    .profile-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        position: relative;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        background: white;
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 5px solid rgba(255,255,255,0.3);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    
+    .profile-avatar:hover {
+        transform: scale(1.05);
+    }
+    
+    .profile-avatar i {
+        font-size: 3rem;
+        color: #667eea;
+    }
+    
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .profile-avatar:hover .avatar-overlay {
+        opacity: 1;
+    }
+    
+    /* Navigation du profil */
+    .profile-nav {
+        background: white;
+        border-radius: 15px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .nav-tab {
+        padding: 0.8rem 1.5rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #666;
+        font-weight: 500;
+        flex: 1;
+        text-align: center;
+        min-width: 120px;
+    }
+    
+    .nav-tab i {
+        margin-right: 0.5rem;
+    }
+    
+    .nav-tab:hover {
+        background: #f8f9fa;
+        color: #667eea;
+    }
+    
+    .nav-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    /* Contenu des onglets */
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Cartes d'information */
+    .info-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .card-title i {
+        color: #667eea;
+        margin-right: 0.5rem;
+    }
+    
+    .edit-btn {
+        background: none;
+        border: none;
+        color: #667eea;
+        cursor: pointer;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-btn:hover {
+        background: #f0f0f0;
+    }
+    
+    /* Grille d'informations */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .info-label {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-label i {
+        width: 20px;
+        color: #667eea;
+    }
+    
+    .info-value {
+        color: #333;
+        font-size: 1.1rem;
+        font-weight: 500;
+        padding: 0.5rem 0;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    /* Formulaire d'édition */
+    .edit-form {
+        display: none;
+        margin-top: 1rem;
+    }
+    
+    .edit-form.active {
+        display: block;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #e1e1e1;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+    
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .btn-save {
+        padding: 0.8rem 2rem;
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-cancel {
+        padding: 0.8rem 2rem;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-cancel:hover {
+        background: #5a6268;
+    }
+    
+    /* Liste des adresses */
+    .addresses-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+    
+    .address-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        position: relative;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .address-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+    
+    .address-card.default {
+        border-color: #28a745;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    }
+    
+    .address-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: #28a745;
+        color: white;
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: bold;
+    }
+    
+    .address-type {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 0.5rem;
+        padding-right: 80px;
+    }
+    
+    .address-details {
+        color: #666;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    
+    .address-phone {
+        color: #667eea;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+    
+    .address-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .address-btn {
+        padding: 0.3rem 1rem;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 5px;
+        color: #666;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .address-btn:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .address-btn.delete:hover {
+        background: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    /* Formulaire d'ajout d'adresse */
+    .add-address-form {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .add-address-form h3 {
+        color: #333;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Préférences */
+    .preferences-list {
+        margin-top: 1rem;
+    }
+    
+    .preference-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .preference-item:last-child {
+        border-bottom: none;
+    }
+    
+    .preference-info h4 {
+        color: #333;
+        font-size: 1rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .preference-info p {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    /* Switch toggle */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+    
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+    
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+        background-color: #667eea;
+    }
+    
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+    
+    /* Activité récente */
+    .activity-list {
+        margin-top: 1rem;
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: #f0f0f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+    }
+    
+    .activity-content {
+        flex: 1;
+    }
+    
+    .activity-title {
+        color: #333;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+    
+    .activity-time {
+        color: #999;
+        font-size: 0.85rem;
+    }
+    
+    .activity-status {
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .status-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    
+    .status-pending {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    
+    /* Sécurité */
+    .security-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .security-item:last-child {
+        border-bottom: none;
+    }
+    
+    .security-info h4 {
+        color: #333;
+        font-size: 1rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .security-info p {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .security-badge {
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .badge-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    
+    .badge-warning {
+        background: rgba(255, 193, 7, 0.1);
+        color: #856404;
+    }
+    
+    /* Loading */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Notifications */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .notification.success {
+        border-left: 4px solid #28a745;
+    }
+    
+    .notification.error {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .notification.info {
+        border-left: 4px solid #667eea;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-header h1 {
+            font-size: 2rem;
+        }
+        
+        .profile-nav {
+            flex-direction: column;
+        }
+        
+        .nav-tab {
+            width: 100%;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .addresses-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .btn-group {
+            flex-direction: column;
+        }
+        
+        .notification {
+            left: 20px;
+            right: 20px;
+            width: auto;
+        }
+    }
+</style>
+
+<div class="profile-page">
+    <div class="container">
+        <!-- En-tête du profil -->
+        <div class="profile-header">
+            <div class="profile-avatar" onclick="document.getElementById('avatar-input').click()">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" id="profile-avatar-img">
+                {% else %}
+                    <i class="fas fa-user" id="profile-avatar-icon"></i>
+                {% endif %}
+                <div class="avatar-overlay">
+                    <i class="fas fa-camera"></i>
+                </div>
+            </div>
+            <form id="avatar-form" method="post" enctype="multipart/form-data" action="{% url 'shop:update_avatar' %}">
+                {% csrf_token %}
+                <input type="file" name="avatar" id="avatar-input" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+            </form>
+            <h1 id="display-name">{{ user.first_name }} {{ user.last_name }}</h1>
+            <p><i class="fas fa-envelope"></i> {{ user.email }} | <i class="fas fa-phone"></i> <span id="display-phone">{{ user.profile.phone|default:"Téléphone non renseigné" }}</span></p>
+            <p><i class="fas fa-calendar-alt"></i> Membre depuis {{ user.date_joined|date:"F Y" }}</p>
+        </div>
+
+        <!-- Navigation du profil -->
+        <div class="profile-nav">
+            <div class="nav-tab active" onclick="showTab('info')">
+                <i class="fas fa-user"></i> Informations
+            </div>
+            <div class="nav-tab" onclick="showTab('addresses')">
+                <i class="fas fa-map-marker-alt"></i> Adresses
+            </div>
+            <div class="nav-tab" onclick="showTab('orders')">
+                <i class="fas fa-shopping-bag"></i> Commandes
+            </div>
+            <div class="nav-tab" onclick="showTab('preferences')">
+                <i class="fas fa-cog"></i> Préférences
+            </div>
+            <div class="nav-tab" onclick="showTab('security')">
+                <i class="fas fa-shield-alt"></i> Sécurité
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner"></div>
+        </div>
+
+        <!-- Contenu - Informations personnelles -->
+        <div class="tab-content active" id="tab-info">
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-user-circle"></i> Informations personnelles</span>
+                    <button class="edit-btn" onclick="toggleEdit('personal-info')">
+                        <i class="fas fa-edit"></i> Modifier
+                    </button>
+                </div>
+                
+                <!-- Affichage -->
+                <div id="personal-info-view">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-user"></i> Prénom</span>
+                            <span class="info-value" id="view-firstname">{{ user.first_name|default:"Non renseigné" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-user"></i> Nom</span>
+                            <span class="info-value" id="view-lastname">{{ user.last_name|default:"Non renseigné" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+                            <span class="info-value" id="view-email">{{ user.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-phone"></i> Téléphone</span>
+                            <span class="info-value" id="view-phone">{{ user.profile.phone|default:"Non renseigné" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-calendar"></i> Date de naissance</span>
+                            <span class="info-value" id="view-birthdate">{{ user.profile.birth_date|default:"Non renseigné"|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-venus-mars"></i> Genre</span>
+                            <span class="info-value" id="view-gender">{{ user.profile.get_gender_display|default:"Non renseigné" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formulaire d'édition -->
+                <div class="edit-form" id="personal-info-edit">
+                    <form id="profile-update-form" method="post" action="{% url 'shop:update_profile' %}">
+                        {% csrf_token %}
+                        <div class="info-grid">
+                            <div class="form-group">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" class="form-control" name="first_name" id="edit-firstname" value="{{ user.first_name }}">
+                            </div>
+                    <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" id="edit-email" value="{{ user.email }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Téléphone</label>
+                                <input type="tel" class="form-control" name="phone" id="edit-phone" value="{{ user.profile.phone }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date de naissance</label>
+                                <input type="date" class="form-control" name="birth_date" id="edit-birthdate" value="{{ user.profile.birth_date|date:'Y-m-d' }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Genre</label>
+                                <select class="form-control" name="gender" id="edit-gender">
+                                    <option value="">Non spécifié</option>
+                                    <option value="M" {% if user.profile.gender == 'M' %}selected{% endif %}>Masculin</option>
+                                    <option value="F" {% if user.profile.gender == 'F' %}selected{% endif %}>Féminin</option>
+                                    <option value="O" {% if user.profile.gender == 'O' %}selected{% endif %}>Autre</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-save"></i> Enregistrer
+                            </button>
+                            <button type="button" class="btn-cancel" onclick="toggleEdit('personal-info')">
+                                <i class="fas fa-times"></i> Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu - Adresses -->
+        <div class="tab-content" id="tab-addresses">
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-map-marker-alt"></i> Mes adresses</span>
+                    <button class="edit-btn" onclick="showAddAddress()">
+                        <i class="fas fa-plus"></i> Ajouter une adresse
+                    </button>
+                </div>
+                
+                <div class="addresses-list" id="addresses-list">
+                    {% for address in user.addresses.all %}
+                    <div class="address-card {% if address.is_default %}default{% endif %}" id="address-{{ address.id }}">
+                        {% if address.is_default %}
+                        <span class="address-badge">Par défaut</span>
+                        {% endif %}
+                        <div class="address-type">
+                            <i class="fas fa-{% if address.address_type == 'home' %}home{% elif address.address_type == 'work' %}briefcase{% else %}map-pin{% endif %}"></i> 
+                            {{ address.get_address_type_display }}
+                        </div>
+                        <div class="address-details">
+                            {{ address.address_line1 }}<br>
+                            {% if address.address_line2 %}{{ address.address_line2 }}<br>{% endif %}
+                            {{ address.city }}{% if address.postal_code %}, {{ address.postal_code }}{% endif %}<br>
+                            {{ address.country }}
+                        </div>
+                        <div class="address-phone">
+                            <i class="fas fa-phone"></i> {{ address.phone }}
+                        </div>
+                        <div class="address-actions">
+                            {% if not address.is_default %}
+                            <button class="address-btn" onclick="setDefaultAddress({{ address.id }})">
+                                <i class="fas fa-check-circle"></i> Définir par défaut
+                            </button>
+                            {% endif %}
+                            <button class="address-btn" onclick="editAddress({{ address.id }})">
+                                <i class="fas fa-edit"></i> Modifier
+                            </button>
+                            <button class="address-btn delete" onclick="deleteAddress({{ address.id }})">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center p-4" id="no-addresses">
+                        <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                        <p>Vous n'avez pas encore d'adresse enregistrée.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Formulaire d'ajout d'adresse -->
+                <div class="add-address-form" id="add-address-form" style="display: none;">
+                    <h3><i class="fas fa-plus-circle"></i> Nouvelle adresse</h3>
+                    <form id="address-form" method="post" action="{% url 'shop:add_address' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Type d'adresse</label>
+                                    <select class="form-control" name="address_type" id="address-type">
+                                        <option value="home">Domicile</option>
+                                        <option value="work">Bureau</option>
+                                        <option value="other">Autre</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Téléphone</label>
+                                    <input type="tel" class="form-control" name="phone" id="address-phone" placeholder="Ex: 34123456" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Adresse</label>
+                            <input type="text" class="form-control" name="address_line1" id="address-line1" placeholder="Numéro et rue" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Complément d'adresse</label>
+                            <input type="text" class="form-control" name="address_line2" id="address-line2" placeholder="Appartement, suite, etc.">
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Ville</label>
+                                    <input type="text" class="form-control" name="city" id="address-city" placeholder="Ville" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Code postal</label>
+                                    <input type="text" class="form-control" name="postal_code" id="address-zip" placeholder="Code postal">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Pays</label>
+                                    <input type="text" class="form-control" name="country" id="address-country" value="Haïti" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" name="is_default" id="address-default">
+                            <label class="form-check-label">Définir comme adresse par défaut</label>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-save"></i> Enregistrer l'adresse
+                            </button>
+                            <button type="button" class="btn-cancel" onclick="hideAddAddress()">
+                                <i class="fas fa-times"></i> Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu - Commandes récentes -->
+        <div class="tab-content" id="tab-orders">
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-shopping-bag"></i> Commandes récentes</span>
+                    <a href="{% url 'shop:order_history' %}" class="edit-btn">
+                        <i class="fas fa-history"></i> Voir tout
+                    </a>
+                </div>
+                
+                <div class="activity-list" id="orders-list">
+                    {% for order in user.order_set.all|slice:":5" %}
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Commande #{{ order.id }} - {{ order.total_amount }} Gdes</div>
+                            <div class="activity-time">{{ order.created|timesince }}</div>
+                        </div>
+                        <span class="activity-status status-{% if order.status == 'delivered' %}success{% else %}pending{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center p-4">
+                        <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                        <p>Vous n'avez pas encore de commande.</p>
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Découvrir nos produits</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu - Préférences -->
+        <div class="tab-content" id="tab-preferences">
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-cog"></i> Préférences</span>
+                </div>
+                
+                <form id="preferences-form" method="post" action="{% url 'shop:update_preferences' %}">
+                    {% csrf_token %}
+                    <div class="preferences-list">
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <h4>Notifications par email</h4>
+                                <p>Recevoir des notifications sur vos commandes par email</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="email_notifications" {% if user.profile.email_notifications %}checked{% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <h4>Notifications WhatsApp</h4>
+                                <p>Recevoir des mises à jour via WhatsApp</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="whatsapp_notifications" {% if user.profile.whatsapp_notifications %}checked{% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <h4>Offres promotionnelles</h4>
+                                <p>Recevoir des offres spéciales et promotions</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="promo_notifications" {% if user.profile.promo_notifications %}checked{% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <h4>Newsletter</h4>
+                                <p>S'abonner à la newsletter mensuelle</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="newsletter" {% if user.profile.newsletter %}checked{% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card mt-4">
+                        <div class="card-title">
+                            <span><i class="fas fa-globe"></i> Langue et région</span>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Langue préférée</label>
+                                    <select class="form-control" name="language">
+                                        <option value="fr" {% if user.profile.language == 'fr' %}selected{% endif %}>Français</option>
+                                        <option value="en" {% if user.profile.language == 'en' %}selected{% endif %}>English</option>
+                                        <option value="ht" {% if user.profile.language == 'ht' %}selected{% endif %}>Créole haïtien</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Devise</label>
+                                    <select class="form-control" name="currency">
+                                        <option value="HTG" {% if user.profile.currency == 'HTG' %}selected{% endif %}>Gourde (HTG)</option>
+                                        <option value="USD" {% if user.profile.currency == 'USD' %}selected{% endif %}>Dollar US (USD)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group mt-3">
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Enregistrer les préférences
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contenu - Sécurité -->
+        <div class="tab-content" id="tab-security">
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-shield-alt"></i> Sécurité du compte</span>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>Mot de passe</h4>
+                        <p>Dernière modification : il y a 3 mois</p>
+                    </div>
+                    <button class="edit-btn" onclick="showChangePassword()">
+                        <i class="fas fa-key"></i> Changer
+                    </button>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>Authentification à deux facteurs</h4>
+                        <p>Sécurisez votre compte avec une vérification en deux étapes</p>
+                    </div>
+                    <button class="edit-btn" onclick="enable2FA()">
+                        Activer
+                    </button>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>Appareils connectés</h4>
+                        <p>3 appareils actuellement connectés à votre compte</p>
+                    </div>
+                    <button class="edit-btn" onclick="showDevices()">
+                        Gérer
+                    </button>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>Sessions actives</h4>
+                        <p>Vous êtes connecté sur cet appareil</p>
+                    </div>
+                    <button class="edit-btn" onclick="logoutAllDevices()">
+                        Déconnecter tous les appareils
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <div class="card-title">
+                    <span><i class="fas fa-history"></i> Historique de connexion</span>
+                </div>
+                
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-laptop"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Chrome sur Windows</div>
+                            <div class="activity-time">Aujourd'hui à 10:30 - Port-au-Prince, Haïti</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Safari sur iPhone</div>
+                            <div class="activity-time">Hier à 20:15 - Pétion-Ville, Haïti</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Formulaire de changement de mot de passe (caché) -->
+            <div class="info-card" id="change-password-form" style="display: none;">
+                <div class="card-title">
+                    <span><i class="fas fa-key"></i> Changer le mot de passe</span>
+                    <button class="edit-btn" onclick="hideChangePassword()">
+                        <i class="fas fa-times"></i> Fermer
+                    </button>
+                </div>
+                
+                <form method="post" action="{% url 'change_password' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">Mot de passe actuel</label>
+                        <input type="password" class="form-control" name="old_password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nouveau mot de passe</label>
+                        <input type="password" class="form-control" name="new_password1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirmer le nouveau mot de passe</label>
+                        <input type="password" class="form-control" name="new_password2" required>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Mettre à jour
+                        </button>
+                        <button type="button" class="btn-cancel" onclick="hideChangePassword()">
+                            <i class="fas fa-times"></i> Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let currentTab = 'info';
+
+// Afficher/masquer loading
+function showLoading() {
+    document.getElementById('loading-overlay').style.display = 'flex';
+}
+
+function hideLoading() {
+    document.getElementById('loading-overlay').style.display = 'none';
+}
+
+// Afficher une notification
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideIn 0.3s reverse';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Changer d'onglet
+function showTab(tabId) {
+    // Mettre à jour les onglets
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.closest('.nav-tab').classList.add('active');
+    
+    // Mettre à jour le contenu
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+    
+    currentTab = tabId;
+}
+
+// Basculer entre vue et édition
+function toggleEdit(section) {
+    const view = document.getElementById(`${section}-view`);
+    const edit = document.getElementById(`${section}-edit`);
+    
+    if (view && edit) {
+        view.style.display = view.style.display === 'none' ? 'block' : 'none';
+        edit.classList.toggle('active');
+    }
+}
+
+// Upload de l'avatar
+function uploadAvatar() {
+    const file = document.getElementById('avatar-input').files[0];
+    if (!file) return;
+    
+    const formData = new FormData(document.getElementById('avatar-form'));
+    
+    showLoading();
+    
+    fetch(document.getElementById('avatar-form').action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Mettre à jour l'affichage de l'avatar
+            const avatarDiv = document.querySelector('.profile-avatar');
+            if (data.avatar_url) {
+                avatarDiv.innerHTML = `<img src="${data.avatar_url}?t=${new Date().getTime()}" alt="Avatar" id="profile-avatar-img"><div class="avatar-overlay"><i class="fas fa-camera"></i></div>`;
+            }
+            showNotification('Photo de profil mise à jour avec succès !');
+        } else {
+            showNotification(data.error || 'Erreur lors de la mise à jour', 'error');
+        }
+        hideLoading();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erreur lors de la mise à jour', 'error');
+        hideLoading();
+    });
+}
+
+// Sauvegarde du profil avec AJAX
+document.getElementById('profile-update-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    showLoading();
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Mettre à jour l'affichage
+            document.getElementById('view-firstname').textContent = data.first_name || 'Non renseigné';
+            document.getElementById('view-lastname').textContent = data.last_name || 'Non renseigné';
+            document.getElementById('view-email').textContent = data.email;
+            document.getElementById('view-phone').textContent = data.phone || 'Non renseigné';
+            document.getElementById('view-birthdate').textContent = data.birth_date || 'Non renseigné';
+            document.getElementById('view-gender').textContent = data.gender_display || 'Non renseigné';
+            
+            // Mettre à jour l'en-tête
+            document.getElementById('display-name').textContent = data.full_name;
+            document.getElementById('display-phone').textContent = data.phone || 'Téléphone non renseigné';
+            
+            toggleEdit('personal-info');
+            showNotification('Informations mises à jour avec succès !');
+        } else {
+            showNotification(data.error || 'Erreur lors de la mise à jour', 'error');
+        }
+        hideLoading();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erreur lors de la mise à jour', 'error');
+        hideLoading();
+    });
+});
+
+// Gestionnaire pour le formulaire d'adresse
+document.getElementById('address-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    showLoading();
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Recharger la page pour voir la nouvelle adresse
+            window.location.reload();
+        } else {
+            showNotification(data.error || 'Erreur lors de l\'ajout', 'error');
+            hideLoading();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erreur lors de l\'ajout', 'error');
+        hideLoading();
+    });
+});
+
+// Gestionnaire pour les préférences
+document.getElementById('preferences-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    showLoading();
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Préférences enregistrées avec succès !');
+        } else {
+            showNotification(data.error || 'Erreur lors de l\'enregistrement', 'error');
+        }
+        hideLoading();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erreur lors de l\'enregistrement', 'error');
+        hideLoading();
+    });
+});
+
+// Adresses
+function showAddAddress() {
+    document.getElementById('add-address-form').style.display = 'block';
+}
+
+function hideAddAddress() {
+    document.getElementById('add-address-form').style.display = 'none';
+}
+
+function setDefaultAddress(addressId) {
+    showLoading();
+    
+    fetch(`/adresse/${addressId}/default/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            showNotification(data.error || 'Erreur', 'error');
+            hideLoading();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erreur', 'error');
+        hideLoading();
+    });
+}
+
+function deleteAddress(addressId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette adresse ?')) {
+        showLoading();
+        
+        fetch(`/adresse/${addressId}/supprimer/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                showNotification(data.error || 'Erreur', 'error');
+                hideLoading();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Erreur', 'error');
+            hideLoading();
+        });
+    }
+}
+
+// Sécurité
+function showChangePassword() {
+    document.getElementById('change-password-form').style.display = 'block';
+}
+
+function hideChangePassword() {
+    document.getElementById('change-password-form').style.display = 'none';
+}
+
+function enable2FA() {
+    showNotification('Fonctionnalité bientôt disponible', 'info');
+}
+
+function showDevices() {
+    showNotification('Gestion des appareils bientôt disponible', 'info');
+}
+
+function logoutAllDevices() {
+    if (confirm('Voulez-vous déconnecter tous les autres appareils ?')) {
+        showLoading();
+        
+        fetch('/deconnecter-tous/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Tous les autres appareils ont été déconnectés');
+            } else {
+                showNotification(data.error || 'Erreur', 'error');
+            }
+            hideLoading();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Erreur', 'error');
+            hideLoading();
+        });
+    }
+}
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    // Vérifier si l'utilisateur est connecté
+    {% if not user.is_authenticated %}
+        window.location.href = "{% url 'login' %}";
+    {% endif %}
+    
+    console.log('Profil chargé avec succès');
+});
+</script>
+{% endblock %}

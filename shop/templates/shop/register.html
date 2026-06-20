@@ -1,0 +1,400 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Inscription - Boutique en ligne{% endblock %}
+
+{% block content %}
+<style>
+    .auth-page {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+    }
+    
+    .auth-container {
+        max-width: 550px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    
+    .auth-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .auth-header h1 {
+        color: #333;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .auth-header p {
+        color: #666;
+    }
+    
+    .auth-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #e1e1e1;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #28a745;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+    
+    .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+    
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+    }
+    
+    .help-text {
+        color: #6c757d;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin: 1.5rem 0;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+    }
+    
+    .terms {
+        text-align: center;
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .terms a {
+        color: #28a745;
+        text-decoration: none;
+    }
+    
+    .terms a:hover {
+        text-decoration: underline;
+    }
+    
+    .login-link {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+    }
+    
+    .login-link p {
+        color: #666;
+        margin-bottom: 0;
+    }
+    
+    .login-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+    
+    .password-strength {
+        margin-top: 0.5rem;
+        height: 5px;
+        border-radius: 5px;
+        background: #e1e1e1;
+        overflow: hidden;
+    }
+    
+    .strength-bar {
+        height: 100%;
+        width: 0;
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+    
+    .strength-weak {
+        background: #dc3545;
+        width: 33.33%;
+    }
+    
+    .strength-medium {
+        background: #ffc107;
+        width: 66.66%;
+    }
+    
+    .strength-strong {
+        background: #28a745;
+        width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 1.5rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .auth-header h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1>Inscription</h1>
+                    <p>Créez votre compte pour commencer vos achats</p>
+                </div>
+
+                <form method="post" action="{% url 'shop:register' %}" id="registerForm">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="id_first_name">
+                                <i class="fas fa-user"></i> Prénom *
+                            </label>
+                            <input type="text" name="first_name" id="id_first_name" 
+                                   class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                                   value="{{ form.first_name.value|default:'' }}" required>
+                            {% if form.first_name.errors %}
+                            <div class="invalid-feedback">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="id_last_name">
+                                <i class="fas fa-user"></i> Nom *
+                            </label>
+                            <input type="text" name="last_name" id="id_last_name" 
+                                   class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                                   value="{{ form.last_name.value|default:'' }}" required>
+                            {% if form.last_name.errors %}
+                            <div class="invalid-feedback">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_username">
+                            <i class="fas fa-at"></i> Nom d'utilisateur *
+                        </label>
+                        <input type="text" name="username" id="id_username" 
+                               class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                               value="{{ form.username.value|default:'' }}" required>
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback">{{ form.username.errors.0 }}</div>
+                        {% else %}
+                        <div class="help-text">150 caractères maximum. Lettres, chiffres et @/./+/-/_ uniquement.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_email">
+                            <i class="fas fa-envelope"></i> Email *
+                        </label>
+                        <input type="email" name="email" id="id_email" 
+                               class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                               value="{{ form.email.value|default:'' }}" required>
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_phone">
+                            <i class="fas fa-phone"></i> Téléphone *
+                        </label>
+                        <input type="tel" name="phone" id="id_phone" 
+                               class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                               value="{{ form.phone.value|default:'' }}" 
+                               placeholder="Ex: 34123456" required>
+                        {% if form.phone.errors %}
+                        <div class="invalid-feedback">{{ form.phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_password1">
+                            <i class="fas fa-lock"></i> Mot de passe *
+                        </label>
+                        <input type="password" name="password1" id="id_password1" 
+                               class="form-control {% if form.password1.errors %}is-invalid{% endif %}" required>
+                        {% if form.password1.errors %}
+                        <div class="invalid-feedback">{{ form.password1.errors.0 }}</div>
+                        {% else %}
+                        <div class="help-text">
+                            <ul class="mb-0 ps-3">
+                                <li>8 caractères minimum</li>
+                                <li>Ne peut pas être trop similaire à vos informations personnelles</li>
+                                <li>Ne peut pas être un mot de passe couramment utilisé</li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                        <div class="password-strength">
+                            <div class="strength-bar" id="passwordStrength"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="id_password2">
+                            <i class="fas fa-lock"></i> Confirmation mot de passe *
+                        </label>
+                        <input type="password" name="password2" id="id_password2" 
+                               class="form-control {% if form.password2.errors %}is-invalid{% endif %}" required>
+                        {% if form.password2.errors %}
+                        <div class="invalid-feedback">{{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="terms">
+                        <input type="checkbox" id="terms" required>
+                        <label for="terms">
+                            J'accepte les <a href="#">conditions générales</a> et la <a href="#">politique de confidentialité</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-register">
+                        <i class="fas fa-user-plus"></i> S'inscrire
+                    </button>
+                </form>
+
+                <div class="login-link">
+                    <p>Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Vérification de la force du mot de passe
+document.getElementById('id_password1').addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('passwordStrength');
+    
+    strengthBar.className = 'strength-bar';
+    
+    if (password.length === 0) {
+        strengthBar.style.width = '0';
+        return;
+    }
+    
+    let strength = 0;
+    
+    // Longueur
+    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
+    
+    // Complexité
+    if (password.match(/[a-z]/)) strength++;
+    if (password.match(/[A-Z]/)) strength++;
+    if (password.match(/[0-9]/)) strength++;
+    if (password.match(/[^a-zA-Z0-9]/)) strength++;
+    
+    if (strength <= 2) {
+        strengthBar.classList.add('strength-weak');
+    } else if (strength <= 4) {
+        strengthBar.classList.add('strength-medium');
+    } else {
+        strengthBar.classList.add('strength-strong');
+    }
+});
+
+// Validation du formulaire
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    const terms = document.getElementById('terms').checked;
+    
+    if (password1 !== password2) {
+        e.preventDefault();
+        alert('Les mots de passe ne correspondent pas.');
+        return;
+    }
+    
+    if (!terms) {
+        e.preventDefault();
+        alert('Vous devez accepter les conditions générales.');
+        return;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Commande confirmée - Boutique en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white text-center">
+                    <h3>Commande confirmée !</h3>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                    
+                    <h4 class="mt-3">Merci pour votre commande !</h4>
+                    <p class="lead">Numéro de commande : #{{ order.id }}</p>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h5>Instructions de paiement :</h5>
+                        <p>1. Effectuez le paiement de <strong>{{ order.total_amount }} Gdes</strong> via MonCash</p>
+                        <p>2. Envoyez la confirmation via WhatsApp en cliquant sur le bouton ci-dessous</p>
+                    </div>
+                    
+                    <a href="{{ whatsapp_url }}" target="_blank" class="btn btn-success btn-lg mt-3">
+                        <i class="fab fa-whatsapp"></i> Envoyer la confirmation WhatsApp
+                    </a>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'shop:home' %}" class="btn btn-primary">
+                            <i class="fas fa-home"></i> Retour à l'accueil
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

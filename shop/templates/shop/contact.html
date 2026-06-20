@@ -1,0 +1,447 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Contact - Boutique en ligne{% endblock %}
+
+{% block content %}
+<style>
+    .contact-page {
+        padding: 2rem 0;
+    }
+    
+    .contact-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 2rem;
+        border-radius: 15px;
+        margin-bottom: 3rem;
+        text-align: center;
+    }
+    
+    .contact-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+    
+    .contact-header p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+    }
+    
+    /* Informations de contact */
+    .contact-info {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .contact-info h2 {
+        color: #333;
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+        position: relative;
+        padding-bottom: 1rem;
+    }
+    
+    .contact-info h2:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        transition: transform 0.3s ease;
+    }
+    
+    .info-item:hover {
+        transform: translateX(5px);
+    }
+    
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .info-content h3 {
+        color: #333;
+        margin-bottom: 0.3rem;
+        font-size: 1.1rem;
+    }
+    
+    .info-content p {
+        color: #666;
+        margin-bottom: 0;
+    }
+    
+    .info-content a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .info-content a:hover {
+        text-decoration: underline;
+    }
+    
+    /* Horaires */
+    .hours-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-top: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .hours-card h3 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+    }
+    
+    .hours-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .hours-item:last-child {
+        border-bottom: none;
+    }
+    
+    .hours-day {
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .hours-time {
+        color: #667eea;
+        font-weight: 500;
+    }
+    
+    /* Formulaire de contact */
+    .contact-form {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .contact-form h2 {
+        color: #333;
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+        position: relative;
+        padding-bottom: 1rem;
+    }
+    
+    .contact-form h2:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #e1e1e1;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    /* Carte */
+    .map-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .map-section h2 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+    }
+    
+    .map-container {
+        border-radius: 10px;
+        overflow: hidden;
+        height: 400px;
+    }
+    
+    .map-container iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    
+    /* WhatsApp Button */
+    .whatsapp-card {
+        background: linear-gradient(135deg, #25d366 0%, #128C7E 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        text-align: center;
+        margin-top: 2rem;
+    }
+    
+    .whatsapp-card i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .whatsapp-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .whatsapp-card p {
+        opacity: 0.9;
+        margin-bottom: 1.5rem;
+    }
+    
+    .whatsapp-button {
+        display: inline-block;
+        background: white;
+        color: #25d366;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: transform 0.3s ease;
+    }
+    
+    .whatsapp-button:hover {
+        transform: scale(1.05);
+        color: #128C7E;
+    }
+    
+    @media (max-width: 768px) {
+        .contact-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        .contact-header h1 {
+            font-size: 2rem;
+        }
+        
+        .contact-header p {
+            font-size: 1rem;
+        }
+        
+        .map-container {
+            height: 300px;
+        }
+    }
+</style>
+
+<div class="contact-page">
+    <div class="container">
+        <!-- En-tête -->
+        <div class="contact-header">
+            <h1>Contactez-nous</h1>
+            <p>Nous sommes là pour répondre à toutes vos questions</p>
+        </div>
+
+        <!-- Contact Grid -->
+        <div class="contact-grid">
+            <!-- Informations -->
+            <div>
+                <div class="contact-info">
+                    <h2>Informations de contact</h2>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Adresse</h3>
+                            <p>123 Rue du Commerce<br>Port-au-Prince, Haïti</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Téléphone</h3>
+                            <p><a href="tel:+50931682323">+509 3168 2323</a></p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Email</h3>
+                            <p><a href="mailto:contact@votreboutique.com">contact@votreboutique.com</a></p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>WhatsApp</h3>
+                            <p><a href="https://wa.me/50931682323">+509 3168 2323</a></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Horaires -->
+                <div class="hours-card">
+                    <h3><i class="far fa-clock"></i> Horaires d'ouverture</h3>
+                    <div class="hours-item">
+                        <span class="hours-day">Lundi - Vendredi</span>
+                        <span class="hours-time">8h00 - 18h00</span>
+                    </div>
+                    <div class="hours-item">
+                        <span class="hours-day">Samedi</span>
+                        <span class="hours-time">9h00 - 15h00</span>
+                    </div>
+                    <div class="hours-item">
+                        <span class="hours-day">Dimanche</span>
+                        <span class="hours-time">Fermé (commandes en ligne)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Formulaire -->
+            <div class="contact-form">
+                <h2>Envoyez-nous un message</h2>
+                
+                <form method="post" action="">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="name">Nom complet *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Téléphone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="subject">Sujet *</label>
+                        <input type="text" class="form-control" id="subject" name="subject" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="message">Message *</label>
+                        <textarea class="form-control" id="message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Envoyer le message
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- WhatsApp Card -->
+        <div class="whatsapp-card">
+            <i class="fab fa-whatsapp"></i>
+            <h3>Support WhatsApp 24/7</h3>
+            <p>Besoin d'aide immédiate ? Contactez-nous sur WhatsApp</p>
+            <a href="https://wa.me/50931682323" class="whatsapp-button" target="_blank">
+                <i class="fab fa-whatsapp"></i> Démarrer une conversation
+            </a>
+        </div>
+
+        <!-- Carte -->
+        <div class="map-section">
+            <h2>Notre localisation</h2>
+            <div class="map-container">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125269.54111463765!2d-72.35384759417212!3d18.554055600460262!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8eb9c1e5b1d1b1b1%3A0x0!2sPort-au-Prince%2C%20Haiti!5e0!3m2!1sfr!2s!4v1630000000000!5m2!1sfr!2s" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

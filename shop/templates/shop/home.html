@@ -1,0 +1,113 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - Boutique en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section text-center py-5 bg-light rounded-3 mb-4">
+        <h1 class="display-4">Bienvenue sur notre Boutique en ligne</h1>
+        <p class="lead">Découvrez nos produits de qualité, du terroir et de l'artisanat local</p>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">
+            Voir tous les produits <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Catégories -->
+    {% if categories %}
+    <section class="mb-5">
+        <h2 class="text-center mb-4">Nos Catégories</h2>
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-3 col-6 mb-4">
+                <div class="card h-100 text-center category-card">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}">
+                    {% else %}
+                        <div class="category-placeholder p-4">
+                            <i class="fas fa-tag fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ category.name }}</h5>
+                        <p class="card-text small">{{ category.description|truncatechars:50 }}</p>
+                        <a href="{{ category.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                            Voir les produits
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Produits phares -->
+    {% if featured_products %}
+    <section class="mb-5">
+        <h2 class="text-center mb-4">Produits Phares</h2>
+        <div class="row">
+            {% for product in featured_products %}
+            <div class="col-md-3 col-6 mb-4">
+                <div class="card h-100 product-card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.category.name }}</p>
+                        <p class="card-text">{{ product.description|truncatechars:60 }}</p>
+                        <p class="card-text fw-bold text-primary">{{ product.price }} Gdes</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                                Détails
+                            </a>
+                            <form method="post" action="{% url 'shop:cart_add' product.id %}" class="add-to-cart-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="fas fa-cart-plus"></i> Ajouter au panier
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/50931682323" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+</div>
+
+<style>
+.whatsapp-float {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #25d366;
+    color: #fff;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 30px;
+    line-height: 60px;
+    z-index: 100;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+.whatsapp-float:hover {
+    background-color: #128C7E;
+    color: #fff;
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}

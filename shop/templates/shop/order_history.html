@@ -1,0 +1,1001 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Historique des commandes - Boutique en ligne{% endblock %}
+
+{% block content %}
+<style>
+    .orders-page {
+        padding: 2rem 0;
+        min-height: calc(100vh - 200px);
+    }
+    
+    .orders-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .orders-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+    }
+    
+    .orders-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+    
+    /* Statistiques */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.5rem;
+    }
+    
+    .stat-icon.pending {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    
+    .stat-icon.processing {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+    
+    .stat-icon.delivered {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    
+    .stat-icon.total {
+        background: rgba(111, 66, 193, 0.1);
+        color: #6f42c1;
+    }
+    
+    .stat-info h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.2rem;
+        color: #333;
+    }
+    
+    .stat-info p {
+        color: #666;
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+    
+    /* Filtres */
+    .filters-section {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .filters-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+    
+    .filters-grid {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 0.5rem 1.5rem;
+        border: 2px solid #e1e1e1;
+        border-radius: 25px;
+        background: white;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+    
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .filter-btn i {
+        margin-right: 0.3rem;
+    }
+    
+    /* Liste des commandes */
+    .orders-list {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .order-card {
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.3s ease;
+    }
+    
+    .order-card:last-child {
+        border-bottom: none;
+    }
+    
+    .order-card:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .order-header {
+        padding: 1.5rem;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.5rem;
+        align-items: center;
+    }
+    
+    .order-status {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .status-pending {
+        background: #ffc107;
+        box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.2);
+    }
+    
+    .status-paid {
+        background: #17a2b8;
+        box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.2);
+    }
+    
+    .status-processing {
+        background: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .status-shipped {
+        background: #fd7e14;
+        box-shadow: 0 0 0 3px rgba(253, 126, 20, 0.2);
+    }
+    
+    .status-delivered {
+        background: #28a745;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+    }
+    
+    .status-cancelled {
+        background: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+    }
+    
+    .order-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .order-number {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 0.3rem;
+    }
+    
+    .order-date {
+        color: #666;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .order-details {
+        display: flex;
+        gap: 2rem;
+        margin-top: 0.3rem;
+    }
+    
+    .order-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .order-detail-item i {
+        color: #667eea;
+    }
+    
+    .order-amount {
+        text-align: right;
+    }
+    
+    .order-total {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-bottom: 0.3rem;
+    }
+    
+    .order-badge {
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .badge-pending {
+        background: rgba(255, 193, 7, 0.1);
+        color: #856404;
+    }
+    
+    .badge-paid {
+        background: rgba(23, 162, 184, 0.1);
+        color: #0c5460;
+    }
+    
+    .badge-processing {
+        background: rgba(102, 126, 234, 0.1);
+        color: #3c4b9a;
+    }
+    
+    .badge-shipped {
+        background: rgba(253, 126, 20, 0.1);
+        color: #a0450c;
+    }
+    
+    .badge-delivered {
+        background: rgba(40, 167, 69, 0.1);
+        color: #1e7e34;
+    }
+    
+    .badge-cancelled {
+        background: rgba(220, 53, 69, 0.1);
+        color: #a71d2a;
+    }
+    
+    .order-expand-icon {
+        color: #667eea;
+        transition: transform 0.3s ease;
+    }
+    
+    .order-card.expanded .order-expand-icon {
+        transform: rotate(180deg);
+    }
+    
+    /* Détails de la commande (expandé) */
+    .order-expanded {
+        display: none;
+        padding: 0 1.5rem 1.5rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #f0f0f0;
+    }
+    
+    .order-card.expanded .order-expanded {
+        display: block;
+    }
+    
+    .order-expanded h4 {
+        color: #333;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .products-table {
+        width: 100%;
+        margin-bottom: 1.5rem;
+        border-collapse: collapse;
+    }
+    
+    .products-table th {
+        text-align: left;
+        padding: 0.8rem;
+        background: #f1f3f5;
+        color: #333;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .products-table td {
+        padding: 0.8rem;
+        border-bottom: 1px solid #dee2e6;
+        color: #666;
+    }
+    
+    .products-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .order-address {
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+    
+    .order-address h5 {
+        color: #333;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .order-address p {
+        color: #666;
+        margin-bottom: 0.3rem;
+        font-size: 0.95rem;
+    }
+    
+    .order-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .btn-whatsapp {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #25d366;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: background 0.3s ease;
+    }
+    
+    .btn-whatsapp:hover {
+        background: #128C7E;
+        color: white;
+    }
+    
+    .btn-details {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: background 0.3s ease;
+    }
+    
+    .btn-details:hover {
+        background: #5a6268;
+        color: white;
+    }
+    
+    /* État vide */
+    .empty-orders {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .empty-orders i {
+        font-size: 5rem;
+        color: #dee2e6;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-orders h2 {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+    
+    .empty-orders p {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+    
+    .btn-shop {
+        display: inline-block;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .btn-shop:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    /* Pagination */
+    .pagination {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .page-link {
+        padding: 0.5rem 1rem;
+        background: white;
+        color: #667eea;
+        text-decoration: none;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s ease;
+    }
+    
+    .page-link:hover,
+    .page-link.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    /* Loading */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .orders-header h1 {
+            font-size: 2rem;
+        }
+        
+        .order-header {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .order-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+        
+        .order-card {
+            position: relative;
+        }
+        
+        .order-details {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .order-amount {
+            text-align: left;
+        }
+        
+        .products-table {
+            font-size: 0.85rem;
+        }
+        
+        .products-table th,
+        .products-table td {
+            padding: 0.5rem;
+        }
+        
+        .order-actions {
+            flex-direction: column;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filters-grid {
+            flex-direction: column;
+        }
+        
+        .filter-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="orders-page">
+    <div class="container">
+        <!-- En-tête -->
+        <div class="orders-header">
+            <h1><i class="fas fa-history"></i> Historique des commandes</h1>
+            <p>Retrouvez toutes vos commandes et suivez leur statut</p>
+        </div>
+
+        {% if orders %}
+        <!-- Calcul des statistiques -->
+        {% with total_orders=orders.count %}
+        {% with pending_orders=orders|dictsortreversed:"status"|dictsort:"pending"|length %}
+        {% with processing_orders=orders|dictsortreversed:"status"|dictsort:"processing"|length %}
+        {% with delivered_orders=orders|dictsortreversed:"status"|dictsort:"delivered"|length %}
+        
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ total_orders }}</h3>
+                    <p>Commandes totales</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ pending_orders }}</h3>
+                    <p>En attente</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon processing">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ processing_orders }}</h3>
+                    <p>En traitement</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon delivered">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ delivered_orders }}</h3>
+                    <p>Livrées</p>
+                </div>
+            </div>
+        </div>
+        {% endwith %}{% endwith %}{% endwith %}{% endwith %}
+
+        <!-- Filtres -->
+        <div class="filters-section">
+            <div class="filters-title">
+                <i class="fas fa-filter"></i> Filtrer par statut
+            </div>
+            <div class="filters-grid">
+                <button class="filter-btn active" onclick="filterOrders('all')">
+                    <i class="fas fa-th-large"></i> Toutes
+                </button>
+                <button class="filter-btn" onclick="filterOrders('pending')">
+                    <i class="fas fa-clock"></i> En attente
+                </button>
+                <button class="filter-btn" onclick="filterOrders('paid')">
+                    <i class="fas fa-check"></i> Payées
+                </button>
+                <button class="filter-btn" onclick="filterOrders('processing')">
+                    <i class="fas fa-cog"></i> En traitement
+                </button>
+                <button class="filter-btn" onclick="filterOrders('shipped')">
+                    <i class="fas fa-truck"></i> Expédiées
+                </button>
+                <button class="filter-btn" onclick="filterOrders('delivered')">
+                    <i class="fas fa-check-circle"></i> Livrées
+                </button>
+                <button class="filter-btn" onclick="filterOrders('cancelled')">
+                    <i class="fas fa-times-circle"></i> Annulées
+                </button>
+            </div>
+        </div>
+
+        <!-- Liste des commandes -->
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card" data-status="{{ order.status }}" id="order-{{ order.id }}">
+                <div class="order-header" onclick="toggleOrder({{ order.id }})">
+                    <span class="order-status status-{{ order.status }}"></span>
+                    
+                    <div class="order-info">
+                        <span class="order-number">Commande #{{ order.id }}</span>
+                        <span class="order-date">
+                            <i class="far fa-calendar-alt"></i> {{ order.created|date:"d F Y à H:i" }}
+                        </span>
+                        
+                        <div class="order-details">
+                            <span class="order-detail-item">
+                                <i class="fas fa-box"></i> {{ order.items.count }} article(s)
+                            </span>
+                            <span class="order-detail-item">
+                                <i class="fas fa-phone"></i> {{ order.phone }}
+                            </span>
+                            <span class="order-detail-item">
+                                <i class="fas fa-map-marker-alt"></i> {{ order.city }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-amount">
+                        <div class="order-total">{{ order.total_amount }} Gdes</div>
+                        <span class="order-badge badge-{{ order.status }}">
+                            {% if order.status == 'pending' %}En attente
+                            {% elif order.status == 'paid' %}Payée
+                            {% elif order.status == 'processing' %}En traitement
+                            {% elif order.status == 'shipped' %}Expédiée
+                            {% elif order.status == 'delivered' %}Livrée
+                            {% elif order.status == 'cancelled' %}Annulée
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="order-expand-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                
+                <!-- Détails expansés -->
+                <div class="order-expanded" id="expanded-{{ order.id }}">
+                    <h4><i class="fas fa-boxes"></i> Produits commandés</h4>
+                    
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Prix unitaire</th>
+                                <th>Quantité</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.price }} Gdes</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.get_total_price }} Gdes</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <div class="order-address">
+                        <h5><i class="fas fa-truck"></i> Adresse de livraison</h5>
+                        <p><strong>{{ order.first_name }} {{ order.last_name }}</strong></p>
+                        <p>{{ order.address }}</p>
+                        <p>{{ order.city }}</p>
+                        <p><i class="fas fa-phone"></i> {{ order.phone }}</p>
+                        <p><i class="fas fa-envelope"></i> {{ order.email }}</p>
+                        {% if order.notes %}
+                        <p><strong>Notes :</strong> {{ order.notes }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="order-actions">
+                        {% if order.status == 'pending' %}
+                        <a href="https://wa.me/50931682323?text={{ order.get_whatsapp_message|urlencode }}" 
+                           class="btn-whatsapp" target="_blank">
+                              <i class="fab fa-whatsapp"></i> Confirmer le paiement
+                        </a>
+                        {% endif %}
+                        
+                        <a href="#" class="btn-details" onclick="printOrder({{ order.id }})">
+                            <i class="fas fa-print"></i> Imprimer
+                        </a>
+                        
+                        <a href="#" class="btn-details" onclick="downloadInvoice({{ order.id }})">
+                            <i class="fas fa-download"></i> Télécharger la facture
+                        </a>
+                    </div>
+                    
+                    {% if order.moncash_transaction_id %}
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        Transaction MonCash : <strong>{{ order.moncash_transaction_id }}</strong>
+                        {% if order.whatsapp_confirmed %}
+                        <span class="badge bg-success ms-2">Confirmé WhatsApp</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if orders.has_other_pages %}
+        <div class="pagination">
+            {% if orders.has_previous %}
+                <a href="?page={{ orders.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            {% endif %}
+            
+            {% for num in orders.paginator.page_range %}
+                {% if orders.number == num %}
+                    <span class="page-link active">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if orders.has_next %}
+                <a href="?page={{ orders.next_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Pas de commandes -->
+        <div class="empty-orders">
+            <i class="fas fa-shopping-bag"></i>
+            <h2>Aucune commande pour le moment</h2>
+            <p>Vous n'avez pas encore passé de commande. Découvrez nos produits et commencez vos achats !</p>
+            <a href="{% url 'shop:product_list' %}" class="btn-shop">
+                <i class="fas fa-store"></i> Voir les produits
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<script>
+// Variables globales
+let currentFilter = 'all';
+
+// Afficher/masquer le loading
+function showLoading() {
+    document.getElementById('loading-overlay').style.display = 'flex';
+}
+
+function hideLoading() {
+    document.getElementById('loading-overlay').style.display = 'none';
+}
+
+// Filtrer les commandes
+function filterOrders(status) {
+    showLoading();
+    currentFilter = status;
+    
+    // Mettre à jour les boutons actifs
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Filtrer les commandes
+    const orders = document.querySelectorAll('.order-card');
+    orders.forEach(order => {
+        if (status === 'all' || order.dataset.status === status) {
+            order.style.display = 'block';
+        } else {
+            order.style.display = 'none';
+        }
+    });
+    
+    // Afficher un message si aucun résultat
+    const visibleOrders = document.querySelectorAll('.order-card[style="display: block;"]').length;
+    const emptyMessage = document.getElementById('empty-filter-message');
+    
+    if (visibleOrders === 0) {
+        if (!emptyMessage) {
+            const message = document.createElement('div');
+            message.id = 'empty-filter-message';
+            message.className = 'empty-orders';
+            message.innerHTML = `
+                <i class="fas fa-filter"></i>
+                <h3>Aucune commande trouvée</h3>
+                <p>Aucune commande ne correspond à ce filtre.</p>
+                <button onclick="filterOrders('all')" class="btn-shop">
+                    Voir toutes les commandes
+                </button>
+            `;
+            document.querySelector('.orders-list').after(message);
+        }
+    } else if (emptyMessage) {
+        emptyMessage.remove();
+    }
+    
+    hideLoading();
+}
+
+// Expand/collapse une commande
+function toggleOrder(orderId) {
+    const orderCard = document.getElementById(`order-${orderId}`);
+    orderCard.classList.toggle('expanded');
+}
+
+// Imprimer la commande
+function printOrder(orderId) {
+    const orderContent = document.getElementById(`expanded-${orderId}`).cloneNode(true);
+    const printWindow = window.open('', '_blank');
+    
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Commande #${orderId}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 20px; }
+                h1 { color: #333; }
+                table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                th { background: #f8f9fa; padding: 10px; text-align: left; }
+                td { padding: 10px; border-bottom: 1px solid #dee2e6; }
+                .address { margin: 20px 0; padding: 15px; background: #f8f9fa; }
+                .total { font-size: 1.2em; font-weight: bold; color: #28a745; }
+            </style>
+        </head>
+        <body>
+            <h1>Commande #${orderId}</h1>
+            ${orderContent.innerHTML}
+        </body>
+        </html>
+    `);
+    
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+}
+
+// Télécharger la facture
+function downloadInvoice(orderId) {
+    const orderCard = document.getElementById(`order-${orderId}`);
+    const orderNumber = orderCard.querySelector('.order-number').textContent;
+    const orderDate = orderCard.querySelector('.order-date').textContent.trim();
+    const orderTotal = orderCard.querySelector('.order-total').textContent;
+    
+    // Récupérer les produits
+    const products = [];
+    const productRows = document.querySelectorAll(`#expanded-${orderId} .products-table tbody tr`);
+    productRows.forEach(row => {
+        const cols = row.querySelectorAll('td');
+        products.push({
+            name: cols[0].textContent,
+            price: cols[1].textContent,
+            quantity: cols[2].textContent,
+            total: cols[3].textContent
+        });
+    });
+    
+    // Récupérer l'adresse
+    const addressDiv = document.querySelector(`#expanded-${orderId} .order-address`);
+    const addressLines = addressDiv.querySelectorAll('p');
+    
+    // Créer le contenu de la facture
+    let content = `FACTURE ${orderNumber}\n`;
+    content += `${orderDate}\n`;
+    content += `\n${'='.repeat(50)}\n\n`;
+    content += `PRODUITS :\n\n`;
+    
+    products.forEach(p => {
+        content += `${p.name}\n`;
+        content += `  ${p.quantity} x ${p.price} = ${p.total}\n\n`;
+    });
+    
+    content += `${'='.repeat(50)}\n`;
+    content += `TOTAL : ${orderTotal}\n\n`;
+    content += `ADRESSE DE LIVRAISON :\n`;
+    addressLines.forEach(line => {
+        content += `${line.textContent}\n`;
+    });
+    
+    // Créer et télécharger le fichier
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `facture_${orderNumber.replace('#', '')}.txt`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+// Recherche dans les commandes
+function searchOrders() {
+    const searchTerm = document.getElementById('search-orders').value.toLowerCase();
+    const orders = document.querySelectorAll('.order-card');
+    
+    orders.forEach(order => {
+        const orderNumber = order.querySelector('.order-number').textContent.toLowerCase();
+        const orderPhone = order.querySelector('.order-detail-item .fa-phone').parentElement.textContent.toLowerCase();
+        
+        if (orderNumber.includes(searchTerm) || orderPhone.includes(searchTerm)) {
+            order.style.display = 'block';
+        } else {
+            order.style.display = 'none';
+        }
+    });
+}
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    // Expand la première commande par défaut (optionnel)
+    // if (document.querySelector('.order-card')) {
+    //     document.querySelector('.order-card').classList.add('expanded');
+    // }
+    
+    // Ajouter une barre de recherche (optionnel)
+    const filtersSection = document.querySelector('.filters-section');
+    if (filtersSection) {
+        const searchDiv = document.createElement('div');
+        searchDiv.className = 'mt-3';
+        searchDiv.innerHTML = `
+            <input type="text" id="search-orders" class="form-control" 
+                   placeholder="Rechercher par numéro de commande ou téléphone..."
+                   onkeyup="searchOrders()">
+        `;
+        filtersSection.appendChild(searchDiv);
+    }
+});
+
+// Rafraîchir les statistiques (pour les mises à jour en temps réel - optionnel)
+function refreshStats() {
+    // Cette fonction pourrait être appelée périodiquement pour mettre à jour les stats
+    console.log('Stats rafraîchies');
+}
+</script>
+{% endblock %}
